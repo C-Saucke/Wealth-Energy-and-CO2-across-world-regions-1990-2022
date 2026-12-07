@@ -1,0 +1,7 @@
+.venv/
+semester_project.db
+
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+*csv
