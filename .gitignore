@@ -1,7 +1,15 @@
+# Virtual environment
 .venv/
+
+# Raw data (download instructions in the README)
+*.csv
+
+# Database created by run_sql.py and Python_DataImport.ipynb
 semester_project.db
 
-.DS_Store
+# Python and Jupyter caches
 __pycache__/
 .ipynb_checkpoints/
-*csv
+
+# macOS
+.DS_Store
