@@ -99,10 +99,10 @@ erDiagram
 
 ## Data quality: corrections after submission
 
-An AI-assisted review of the project pointed to an error in the data preparation: historical states were not excluded, so some data were counted twice. The current version
+The submitted version already limited the data to 1990–2022. An AI-assisted review of the project later pointed to an error in the data preparation: historical states were still included next to today's countries. The current version makes two corrections:
 
-1. excludes historical states, such as East and West Germany and the USSR, and
-2. keeps only country-years with values for CO2, GDP, population and energy, so that per-capita values compare the same countries.
+1. **Historical states are excluded.** States such as the USSR and East and West Germany were counted twice in the population, GDP or energy data, but not in the CO2 data. This made Europe's CO2 per capita in 1990 look too low (7.0 t instead of 11.2 t).
+2. **Only complete country-years are kept.** A country counts in a given year only if CO2, GDP, population and energy are all available. Before, the population of countries without GDP or energy data was included, which mainly affected Oceania (9.6 t instead of 13.3 t per person in 2022).
 
 The corrections changed some of the results noticeably:
 
