@@ -88,12 +88,12 @@ Values in 2022 compared to 1990 (1990 = 1, the four factors multiply to CO2):
 
 A second-order polynomial regression (year → CO2 per capita) was trained on 1990–2015 and tested on 2016–2022:
 
-| Region | Mean absolute error | R² (test) |
-| --- | ---: | ---: |
-| Asia | 0.91 t | -47.72 |
-| Europe | 0.90 t | -8.18 |
+| Region | MAE trend model | MAE baseline (value of 2015) | R² trend model (test) |
+| --- | ---: | ---: | ---: |
+| Asia | 0.91 t | 0.20 t | -47.72 |
+| Europe | 0.90 t | 0.35 t | -8.18 |
 
-A negative R² means that the model performs worse than simply predicting the mean of the test period. The extrapolation to 2030 therefore only illustrates the past trend.
+The baseline simply assumes that nothing changes after 2015, and it is clearly more accurate than the model. The extrapolation to 2030 therefore only illustrates the past trend.
 
 ![Data and trend model until 2030 for Asia and Europe](figures/trend_model_2030.png)
 
@@ -206,5 +206,4 @@ All files come from Our World in Data (OWID), last accessed on 5 July 2026. OWID
 ## Next steps
 
 - Add the electricity mix (coal, gas, wind, solar) to explain the changes in CO2 intensity
-- Compare the trend model with a simple baseline
 - Apply the completeness filter to the greenhouse gas data and include them in the analysis
