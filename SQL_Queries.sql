@@ -93,3 +93,53 @@ WHERE m_co2.Indicator_ID = 'CO2'
   AND m_gdp.Indicator_ID = 'GDP'
   AND m_tec.Indicator_ID = 'TEC'
 ORDER BY Region, Year;
+
+-- Query 5: CO2 intensity of primary energy (g CO2 per kWh), all regions and years
+-- Units: t to g (* 1000000), TWh to kWh (* 1000000000)
+SELECT
+    Regions.Region_Name AS Region,
+    m_co2.Year_m AS Year,
+    (m_co2.Value_m * 1000000.0) / (m_tec.Value_m * 1000000000.0) AS CO2_per_kWh_g
+FROM Measurements AS m_co2
+JOIN Measurements AS m_tec
+     ON m_co2.Region_ID = m_tec.Region_ID AND m_co2.Year_m = m_tec.Year_m
+JOIN Regions ON m_co2.Region_ID = Regions.Region_ID
+WHERE m_co2.Indicator_ID = 'CO2'
+  AND m_tec.Indicator_ID = 'TEC'
+ORDER BY Region, Year;
+
+-- Query 6: Energy intensity (kWh per international-$ of GDP), all regions and years
+SELECT
+    Regions.Region_Name AS Region,
+    m_tec.Year_m AS Year,
+    (m_tec.Value_m * 1000000000.0) / m_gdp.Value_m AS kWh_per_intd_GDP
+FROM Measurements AS m_gdp
+JOIN Measurements AS m_tec
+     ON m_gdp.Region_ID = m_tec.Region_ID AND m_gdp.Year_m = m_tec.Year_m
+JOIN Regions ON m_gdp.Region_ID = Regions.Region_ID
+WHERE m_gdp.Indicator_ID = 'GDP'
+  AND m_tec.Indicator_ID = 'TEC'
+ORDER BY Region, Year;
+
+-- Query 7: The four totals for the Kaya decomposition (CO2, population, GDP, energy)
+SELECT
+        Regions.Region_Name AS Region,
+        m_tec.Year_m AS Year,
+        m_co2.value_m AS CO2,
+        m_pop.value_m AS POP,
+        m_gdp.value_m AS GDP,
+        m_tec.value_m AS TEC
+        
+FROM Measurements AS m_co2
+JOIN Measurements AS m_pop
+     ON m_co2.Region_ID = m_pop.Region_ID AND m_co2.Year_m = m_pop.Year_m
+JOIN Measurements AS m_gdp
+     ON m_co2.Region_ID = m_gdp.Region_ID AND m_co2.Year_m = m_gdp.Year_m
+JOIN Measurements AS m_tec
+     ON m_co2.Region_ID = m_tec.Region_ID AND m_co2.Year_m = m_tec.Year_m
+JOIN Regions ON m_co2.Region_ID = Regions.Region_ID
+WHERE m_co2.Indicator_ID = 'CO2'
+  AND m_pop.Indicator_ID = 'POP'
+  AND m_gdp.Indicator_ID = 'GDP'
+  AND m_tec.Indicator_ID = 'TEC'
+ORDER BY Region, Year;
