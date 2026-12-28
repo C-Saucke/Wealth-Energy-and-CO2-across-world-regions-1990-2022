@@ -161,7 +161,7 @@ The corrections changed some of the results noticeably:
 
 1. Clone the repository and install the libraries:
    ```bash
-   pip install pandas seaborn scikit-learn ipykernel
+   pip install -r requirements.txt
    ```
 2. Download the full data as CSV from the pages listed under [Data](#data) and place the files in the project folder. The file names must match the table.
 3. Create the database tables:
@@ -175,7 +175,8 @@ The corrections changed some of the results noticeably:
 | File | Content |
 | --- | --- |
 | `SQL_Tables.sql` | Database schema |
-| `SQL_Queries.sql` | Four commented queries (the energy queries are in the visualisation notebook) |
+| `SQL_Queries.sql` | Seven commented analysis queries |
+| `requirements.txt` | Python libraries and versions |
 | `run_sql.py` | Runs a `.sql` file against the database |
 | `Python_DataImport.ipynb` | Data cleaning and import |
 | `Python_visualisation.ipynb` | Charts, correlations, intensities, Kaya decomposition and trend model |
