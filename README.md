@@ -1,10 +1,14 @@
 # Wealth, Energy and CO2 across World Regions (1990–2022)
 
-Are wealth, energy use and CO2 emissions related, and does the relationship hold in every world region? This project combines six Our World in Data datasets in a relational SQLite database and analyses them with SQL and Python.
+How are wealth, energy use and CO2 emissions related, and what drives emissions in each world region? This project combines six Our World in Data datasets in a relational SQLite database and analyses them with SQL and Python.
 
-**Main finding:** Across all regions and years, GDP and CO2 per capita are strongly correlated (r = 0.91). Within individual regions the picture differs: in Asia both rose together (r = 0.97), while in Europe CO2 per capita fell from 11.2 t to 6.8 t although GDP per capita grew (r = -0.81).
+**Main findings (1990–2022):**
 
-*Individual university project in "IT and Data Science", graded 1.0 (best possible grade in Germany). The grade refers to the submitted version; the data preparation was corrected afterwards (see [Data quality](#data-quality-corrections-after-submission)).*
+- **Growing wealth is the strongest driver of CO2 emissions in five of six regions.** In Asia, GDP per capita and emissions both more than tripled.
+- **Europe is the only region that emits less than in 1990 (-36 %).** It uses 57 % less energy per unit of GDP and emits 23 % less CO2 per unit of energy, which more than offset its economic growth.
+- **Cleaner energy alone was not enough.** CO2 per kWh fell in five of six regions, but total emissions fell only in Europe.
+
+*Individual university project in "IT and Data Science", graded 1.0 (best possible grade in Germany). The grade refers to the submitted version. Afterwards, the data preparation was corrected (see [Data quality](#data-quality-corrections-after-submission)) and the energy analysis (results 3 and 4) was added.*
 
 **Tools:** SQL (SQLite) · Python (pandas, seaborn, scikit-learn) · Jupyter Notebooks
 
@@ -40,7 +44,47 @@ Within each region over time:
 - **A correlation near zero does not mean the same thing everywhere.** Africa's emissions barely changed, while Oceania's rise and fall cancel each other out in a linear measure.
 - **Europe needs context.** A large part of its decline falls in the early 1990s, when GDP per capita was not growing.
 
-### 3. A simple trend model is not a reliable forecast
+### 3. Economies need less energy, and energy has become less CO2-intensive
+
+| Change 1990–2022 | Energy intensity (kWh per international-$) | CO2 intensity (g CO2 per kWh) |
+| --- | ---: | ---: |
+| Europe | -57 % | -23 % |
+| Africa | -54 % | +2 % |
+| Oceania | -47 % | -10 % |
+| North America | -43 % | -15 % |
+| Asia | -24 % | -6 % |
+| South America | -14 % | -16 % |
+
+![Energy intensity by region, 1990 to 2022](figures/energy_intensity_1990_2022.png)
+
+![CO2 intensity of primary energy by region, 1990 to 2022](figures/co2_intensity_energy_1990_2022.png)
+
+- **Primary energy, not electricity:** the values also cover transport, heating and industry.
+- **Outliers were checked at country level.** Asia's peak in 1991 comes almost only from Kuwait, most likely from the burning oil wells in the Gulf War. Part of Africa's increase after 1992 comes from a jump in Nigeria's CO2 data, which could be a change in data collection.
+
+### 4. Wealth drives emissions, lower energy intensity slows them down
+
+The Kaya identity splits emissions into four factors:
+
+> CO2 = Population × (GDP / Population) × (Energy / GDP) × (CO2 / Energy)
+
+![Kaya factors by region, 1990 to 2022](figures/kaya_factors_1990_2022.png)
+
+Values in 2022 compared to 1990 (1990 = 1, the four factors multiply to CO2):
+
+| Region | CO2 | Population | GDP per capita | Energy intensity | CO2 intensity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Africa | 2.21 | 2.25 | 2.09 | 0.46 | 1.02 |
+| Asia | 3.41 | 1.49 | 3.18 | 0.76 | 0.94 |
+| Europe | 0.64 | 1.06 | 1.82 | 0.43 | 0.77 |
+| North America | 1.04 | 1.42 | 1.52 | 0.57 | 0.85 |
+| Oceania | 1.37 | 1.53 | 1.88 | 0.53 | 0.90 |
+| South America | 1.84 | 1.46 | 1.74 | 0.86 | 0.84 |
+
+- **Africa is the exception:** population growth is a slightly stronger driver than GDP per capita.
+- **North America has almost balanced growth and savings.** Its emissions peaked in 2007 and are now only 4 % above 1990.
+
+### 5. A simple trend model is not a reliable forecast
 
 A second-order polynomial regression (year → CO2 per capita) was trained on 1990–2015 and tested on 2016–2022:
 
@@ -59,8 +103,8 @@ A negative R² means that the model performs worse than simply predicting the me
 flowchart LR
     A[6 CSV files<br/>Our World in Data] --> B[pandas<br/>clean, map to regions, sum]
     B --> C[(SQLite<br/>4 tables)]
-    C --> D[SQL<br/>self-joins, per-capita values]
-    D --> E[Python<br/>charts, correlation, trend model]
+    C --> D[SQL<br/>self-joins, per-capita values, intensities]
+    D --> E[Python<br/>charts, correlation, Kaya decomposition, trend model]
 ```
 
 ### Database design
@@ -95,7 +139,7 @@ erDiagram
 
 - **Easy to extend:** a new indicator, such as the share of renewables, only needs new rows, not a new table or column.
 - **One value per region, indicator and year:** the three-column primary key of `Measurements` prevents duplicates.
-- **Self-join:** all indicators are stored in one table, so the SQL queries join `Measurements` with itself to calculate ratios such as CO2 per capita.
+- **Self-join:** all indicators are stored in one table, so the SQL queries join `Measurements` with itself to calculate ratios such as CO2 per capita or CO2 per kWh.
 
 ## Data quality: corrections after submission
 
@@ -125,16 +169,16 @@ The corrections changed some of the results noticeably:
    python run_sql.py SQL_Tables.sql
    ```
 4. Run `Python_DataImport.ipynb` to clean and import the data.
-5. Run `Python_visualisation.ipynb` for the charts, correlations and trend model.
+5. Run `Python_visualisation.ipynb` for the charts, correlations, Kaya decomposition and trend model.
 6. Optional: print the results of the SQL queries with `python run_sql.py SQL_Queries.sql`.
 
 | File | Content |
 | --- | --- |
 | `SQL_Tables.sql` | Database schema |
-| `SQL_Queries.sql` | Four commented analysis queries |
+| `SQL_Queries.sql` | Four commented queries (the energy queries are in the visualisation notebook) |
 | `run_sql.py` | Runs a `.sql` file against the database |
 | `Python_DataImport.ipynb` | Data cleaning and import |
-| `Python_visualisation.ipynb` | Charts, correlations and trend model |
+| `Python_visualisation.ipynb` | Charts, correlations, intensities, Kaya decomposition and trend model |
 | `figures/` | Charts shown in this README |
 
 ## Data
@@ -152,13 +196,14 @@ All files come from Our World in Data (OWID), last accessed on 5 July 2026. OWID
 
 ## Limitations
 
-- **Coverage:** regional totals only include countries with complete data, so they are not full continental totals. The group of countries can also change between years.
+- **Coverage:** regional totals only include countries with complete data, so they are not full continental totals. Oceania, for example, consists of only two countries. The group of countries can also change between years.
 - **Territorial emissions:** CO2 is counted where it is emitted. Emissions from imported goods, land-use change and international aviation and shipping are not included.
-- **Correlation is not causation:** possible reasons for falling emissions, such as efficiency, renewables or relocated industry, were not tested.
+- **Energy data:** they cover commercially traded energy. Traditional biomass such as firewood is probably not included, which mainly affects Africa.
+- **No proof of causes:** correlations and the Kaya decomposition show what changed together, not why. Possible reasons for falling emissions, such as efficiency, renewables or relocated industry, were not tested.
 - **Greenhouse gases:** the data are imported but not analysed yet.
 
 ## Next steps
 
-- Analyse the CO2 intensity of energy (CO2 per kWh of primary energy) by region
+- Add the electricity mix (coal, gas, wind, solar) to explain the changes in CO2 intensity
 - Compare the trend model with a simple baseline
 - Apply the completeness filter to the greenhouse gas data and include them in the analysis
